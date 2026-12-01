@@ -77,12 +77,14 @@
 .fw .live b{color:#fff}
 .fw .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#1b2550;border:1px solid var(--line);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.25s;z-index:100000}
 .fw .toast.on{opacity:1;transform:translateX(-50%)}
+.fw .cur-wrap{display:block;margin:16px 6px 0;font-size:12px;color:var(--mut)}.fw .cur-wrap select{margin-top:6px;padding:8px 10px;font-size:13px}
 @media(max-width:960px){
  .fw{grid-template-columns:1fr}
  .fw aside{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;z-index:50;border-right:0;border-bottom:1px solid var(--line);gap:8px}
  .fw .logo{padding:0 8px 0 2px;font-size:16px;white-space:nowrap}.fw .logo small,.fw .side-foot{display:none}
  .fw nav{flex-direction:row;gap:4px}.fw nav button{white-space:nowrap;width:auto;padding:8px 10px}
  .fw main{padding:20px 16px 60px}
+ .fw .cur-wrap{margin:0 0 0 4px;display:flex;align-items:center;gap:6px;white-space:nowrap}.fw .cur-wrap select{margin:0;width:auto;padding:6px 8px}
  .fw .kpis{grid-template-columns:1fr 1fr}
  .fw .grid2{grid-template-columns:1fr}
 }
@@ -97,6 +99,7 @@
    <button data-v="items">🥕 Items</button>
    <button data-v="set">⚙️ Settings</button>
   </nav>
+  <label class="cur-wrap">💱 Currency<select class="cur-pick" aria-label="Currency"></select></label>
   <div class="side-foot"><a href="https://num.com.np/">← num.com.np</a><br>Your data is saved privately in this browser.</div>
  </aside>
  <main></main>
@@ -112,6 +115,7 @@
  var REASONS=['Overproduction','Spoilage','Plate waste','Prep waste','Expired','Dropped / burnt'];
  var SHIFTS=['Breakfast','Lunch','Dinner'];
  var UNITS=['kg','litre','portion','item'];
+ var CURS=[['NPR','Nepali Rupee'],['INR','Indian Rupee'],['USD','US Dollar'],['GBP','British Pound'],['EUR','Euro'],['AUD','Australian Dollar'],['CAD','Canadian Dollar'],['NZD','New Zealand Dollar'],['AED','UAE Dirham'],['SAR','Saudi Riyal'],['QAR','Qatari Riyal'],['KWD','Kuwaiti Dinar'],['BHD','Bahraini Dinar'],['OMR','Omani Rial'],['MYR','Malaysian Ringgit'],['SGD','Singapore Dollar'],['HKD','Hong Kong Dollar'],['JPY','Japanese Yen'],['KRW','South Korean Won'],['CNY','Chinese Yuan'],['THB','Thai Baht'],['PHP','Philippine Peso'],['IDR','Indonesian Rupiah'],['BDT','Bangladeshi Taka'],['PKR','Pakistani Rupee'],['LKR','Sri Lankan Rupee'],['CHF','Swiss Franc'],['SEK','Swedish Krona'],['NOK','Norwegian Krone'],['DKK','Danish Krone'],['ZAR','South African Rand'],['NGN','Nigerian Naira'],['BRL','Brazilian Real']];function curOpts(sel){var has=CURS.some(function(c){return c[0]===sel;});return(has?'':'<option value="'+sel+'" selected>'+sel+'</option>')+CURS.map(function(c){return '<option value="'+c[0]+'"'+(sel===c[0]?' selected':'')+'>'+c[0]+' — '+c[1]+'</option>';}).join('');}
  var TIPS={'Overproduction':'Cook in smaller batches and plan prep from recent sales.','Spoilage':'Check fridge temperatures and use first-in, first-out (FIFO).','Plate waste':'Review portion sizes and the dishes customers leave.','Prep waste':'Train staff on trimming, and reuse trimmings in stocks or staff meals.','Expired':'Order smaller amounts more often and label everything with dates.','Dropped / burnt':'Look at equipment and kitchen flow at the busiest times.'};
  function p2(n){return String(n).padStart(2,'0');}
  function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
@@ -190,10 +194,10 @@
  function vSet(){
   var s=D.settings;
   main.innerHTML=demoBar()+head('Settings','Kitchen details, target and your data')+
-   '<div class="grid2"><div class="card"><h3>Kitchen</h3><div class="fg"><label class="full">Kitchen or restaurant name<input data-s="name" value="'+esc(s.name)+'"></label><label>Currency<select data-s="cur">'+[['NPR','NPR — Nepali Rupee'],['INR','INR — Indian Rupee'],['USD','USD — US Dollar'],['GBP','GBP — British Pound'],['EUR','EUR — Euro'],['AUD','AUD — Australian Dollar']].map(function(c){return '<option value="'+c[0]+'"'+(s.cur===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></label><label>Monthly waste target<input type="number" min="0" step="any" data-s="target" value="'+esc(s.target)+'"></label></div><div class="acts"><button class="btn btn-p" data-a="save-set">Save settings</button></div></div>'+
+   '<div class="grid2"><div class="card"><h3>Kitchen</h3><div class="fg"><label class="full">Kitchen or restaurant name<input data-s="name" value="'+esc(s.name)+'"></label><label>Currency<select data-s="cur">'+curOpts(s.cur)+'</select></label><label>Monthly waste target<input type="number" min="0" step="any" data-s="target" value="'+esc(s.target)+'"></label></div><div class="acts"><button class="btn btn-p" data-a="save-set">Save settings</button></div></div>'+
    '<div class="card"><h3>Data</h3><p class="sub" style="margin-bottom:14px">Data is stored only in this browser. Export CSV to analyse it in Excel or Google Sheets, and download a backup regularly.</p><div class="tools" style="flex-direction:column;align-items:stretch"><button class="btn btn-o" data-a="csv">📄 Export waste log (CSV)</button><button class="btn btn-o" data-a="export">⬇️ Download backup</button><button class="btn btn-o" data-a="import">⬆️ Restore from backup</button><button class="btn btn-o" data-a="demo">🎲 Load demo data</button><button class="btn btn-d" data-a="fresh">🗑️ Delete all data &amp; start fresh</button></div></div></div>';
  }
- function render(){root.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===V);});({dash:vDash,log:vLog,items:vItems,set:vSet}[V]||vDash)();}
+ function render(){var cp=root.querySelector('.cur-pick');if(cp)cp.innerHTML=curOpts(D.settings.cur);root.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===V);});({dash:vDash,log:vLog,items:vItems,set:vSet}[V]||vDash)();}
  function logForm(){
   if(!D.items.length){toast('Add an item first');V='items';render();return;}
   box.innerHTML='<h2>Log waste</h2><div class="fg"><label>Date<input type="date" data-l="date" value="'+iso(new Date())+'"></label><label>Shift<select data-l="shift">'+SHIFTS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label><label class="full">Item<select data-l="item">'+D.items.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.unit)+')</option>';}).join('')+'</select></label><label>Quantity<input type="number" min="0" step="any" data-l="qty" value="1"></label><label>Reason<select data-l="reason">'+REASONS.map(function(r){return '<option>'+r+'</option>';}).join('')+'</select></label><label class="full">Note (optional)<input data-l="note" placeholder="e.g. too much rice cooked for lunch"></label></div><div class="live" id="fw-live"></div><div class="acts"><button class="btn btn-o" data-a="close">Cancel</button><button class="btn btn-p" data-a="save-log">Save</button></div>';
@@ -239,6 +243,7 @@
   }
  });
  root.addEventListener('change',function(e){if(e.target.dataset.a2==='reason'){LR=e.target.value;render();}});
+ root.addEventListener('change',function(e){if(e.target.classList.contains('cur-pick')){D.settings.cur=e.target.value;save();render();toast('Currency changed to '+e.target.value);}});
  box.addEventListener('input',liveCost);box.addEventListener('change',liveCost);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('on'))close();});
  render();
