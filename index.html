@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Num Food Waste Tracker — for restaurants and kitchens</title>
+<meta name="description" content="Free food waste tracker for restaurants and kitchens: log waste, see its cost, causes and trends, get tips, export CSV. Runs in your browser.">
+<style>html,body{margin:0;background:#0b1020}</style>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+.fw{--bg:#0b1020;--side:#0e1530;--card:#151d3b;--line:rgba(255,255,255,.09);--txt:#e8ecf8;--mut:#9aa4c4;--a1:#22c55e;--a2:#22d3c5;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr);font-size:14px;line-height:1.5}
+.fw *{box-sizing:border-box}
+.fw a{color:#86efac;text-decoration:none}
+.fw button{font:inherit;cursor:pointer;border:0}
+.fw aside{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.fw .logo{font-weight:800;font-size:19px;color:#fff;padding:0 10px 20px;line-height:1.2}.fw .logo span{color:var(--a1)}.fw .logo small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:3px}
+.fw nav{display:flex;flex-direction:column;gap:3px}
+.fw nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:none;color:var(--mut);font-weight:500;text-align:left}
+.fw nav button.on,.fw nav button:hover{background:rgba(34,197,94,.14);color:#fff}
+.fw .side-foot{margin-top:auto;font-size:12px;color:var(--mut);padding:10px;line-height:1.6}
+.fw main{padding:28px 32px 70px;min-width:0}
+.fw .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.fw h1{margin:0;font-size:26px;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.fw h2{margin:0 0 16px;font-size:20px;color:#fff}
+.fw .sub{color:var(--mut);margin:3px 0 0}
+.fw .mut{color:var(--mut);font-size:12px}
+.fw .btn{padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:transform .15s,background .15s;white-space:nowrap}
+.fw .btn-p{background:linear-gradient(90deg,var(--a1),var(--a2));color:#062012}
+.fw .btn-p:hover{transform:translateY(-1px)}
+.fw .btn-o{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff}
+.fw .btn-o:hover{background:rgba(255,255,255,.1)}
+.fw .btn-d{background:rgba(248,113,113,.14);color:#fca5a5}
+.fw .btn-s{padding:6px 12px;font-size:12px}
+.fw .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.fw .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fw .kpi small{color:var(--mut);font-size:12px;display:block}
+.fw .kpi b{display:block;font-size:22px;color:#fff;margin:4px 0 2px}
+.fw .c-ok{color:var(--ok)!important}.fw .c-bad{color:var(--bad)!important}.fw .c-warn{color:var(--warn)!important}
+.fw .grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.fw .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;min-width:0}
+.fw .card h3{margin:0 0 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--a1)}
+.fw .tw{overflow-x:auto}
+.fw table{width:100%;border-collapse:collapse}
+.fw th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:8px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+.fw td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.fw tr:last-child td{border-bottom:0}
+.fw .r{text-align:right}.fw .nowrap{white-space:nowrap}
+.fw .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:rgba(255,255,255,.06);color:var(--mut)}
+.fw .empty{color:var(--mut);text-align:center;padding:26px 10px}
+.fw .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fw .chart{width:100%;height:auto;display:block}
+.fw .tp{margin-bottom:12px}
+.fw .tp-l{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+.fw .tp-l b{color:#fff;font-weight:600}
+.fw .tp-b{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
+.fw .tp-b i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.fw .ins{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fw .ins:last-child{border-bottom:0}
+.fw .ins i{font-style:normal;font-size:20px;line-height:1.3}
+.fw .ins b{color:#fff;display:block;font-weight:600}
+.fw .ins span{color:var(--mut);font-size:13px}
+.fw .goal{height:12px;border-radius:12px;background:rgba(255,255,255,.06);overflow:hidden;margin:10px 0 6px}
+.fw .goal i{display:block;height:100%;border-radius:12px}
+.fw .demo{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;padding:10px 14px;border-radius:12px;margin-bottom:16px;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.fw input,.fw select,.fw textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e1530;color:#fff;font:inherit;font-size:14px;outline:none}
+.fw input:focus,.fw select:focus,.fw textarea:focus{border-color:var(--a1)}
+.fw label{display:block;font-size:12px;color:var(--mut)}
+.fw label.full{grid-column:1/-1}
+.fw .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fw .modal{position:fixed;inset:0;background:rgba(5,8,20,.72);display:none;align-items:flex-start;justify-content:center;z-index:99999;padding:40px 16px;overflow:auto}
+.fw .modal.on{display:flex}
+.fw .box{background:#121a38;border:1px solid var(--line);border-radius:18px;padding:24px;width:min(560px,100%)}
+.fw .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.fw .live{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.1);color:#bbf7d0;display:flex;justify-content:space-between}
+.fw .live b{color:#fff}
+.fw .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#1b2550;border:1px solid var(--line);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.25s;z-index:100000}
+.fw .toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:960px){
+ .fw{grid-template-columns:1fr}
+ .fw aside{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;z-index:50;border-right:0;border-bottom:1px solid var(--line);gap:8px}
+ .fw .logo{padding:0 8px 0 2px;font-size:16px;white-space:nowrap}.fw .logo small,.fw .side-foot{display:none}
+ .fw nav{flex-direction:row;gap:4px}.fw nav button{white-space:nowrap;width:auto;padding:8px 10px}
+ .fw main{padding:20px 16px 60px}
+ .fw .kpis{grid-template-columns:1fr 1fr}
+ .fw .grid2{grid-template-columns:1fr}
+}
+@media(max-width:560px){.fw .fg{grid-template-columns:1fr}.fw .kpi b{font-size:18px}}
+</style>
+<div class="fw" id="fw">
+ <aside>
+  <div class="logo">Num<span>.</span> Food Waste<small>Tracker for kitchens</small></div>
+  <nav>
+   <button data-v="dash">📊 Dashboard</button>
+   <button data-v="log">🗑️ Waste log</button>
+   <button data-v="items">🥕 Items</button>
+   <button data-v="set">⚙️ Settings</button>
+  </nav>
+  <div class="side-foot"><a href="https://num.com.np/">← num.com.np</a><br>Your data is saved privately in this browser.</div>
+ </aside>
+ <main></main>
+ <div class="modal"><div class="box"></div></div>
+ <div class="toast"></div>
+ <input type="file" id="fw-file" accept="application/json,.json" hidden>
+</div>
+<script>
+(function(){
+ var KEY='num-waste-v1',root=document.getElementById('fw');
+ var main=root.querySelector('main'),modal=root.querySelector('.modal'),box=root.querySelector('.box'),toastEl=root.querySelector('.toast');
+ var V='dash',P=30,LP=30,LR='all',FS=null,Y=null;
+ var REASONS=['Overproduction','Spoilage','Plate waste','Prep waste','Expired','Dropped / burnt'];
+ var SHIFTS=['Breakfast','Lunch','Dinner'];
+ var UNITS=['kg','litre','portion','item'];
+ var TIPS={'Overproduction':'Cook in smaller batches and plan prep from recent sales.','Spoilage':'Check fridge temperatures and use first-in, first-out (FIFO).','Plate waste':'Review portion sizes and the dishes customers leave.','Prep waste':'Train staff on trimming, and reuse trimmings in stocks or staff meals.','Expired':'Order smaller amounts more often and label everything with dates.','Dropped / burnt':'Look at equipment and kitchen flow at the busiest times.'};
+ function p2(n){return String(n).padStart(2,'0');}
+ function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+ function ym(d){return d.getFullYear()+'-'+p2(d.getMonth()+1);}
+ function daysAgo(n){var d=new Date();d.setDate(d.getDate()-n);return iso(d);}
+ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
+ function money(v){var c=D.settings.cur||'NPR';try{return new Intl.NumberFormat(c==='NPR'||c==='INR'?'en-IN':'en-GB',{style:'currency',currency:c,maximumFractionDigits:0}).format(v);}catch(e){return c+' '+Math.round(v);}}
+ function short(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+'k':String(Math.round(v));}
+ function fd(d){var x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+ function sum(a,f){return a.reduce(function(t,x){return t+f(x);},0);}
+ function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+ function cost(l){return num(l.qty)*num(l.costPer);}
+ function inLast(l,days,offset){var d=new Date(l.date+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);var diff=Math.round((now-d)/864e5);offset=offset||0;return diff>=offset&&diff<offset+days;}
+ function group(a,kf){var g={};a.forEach(function(l){var k=kf(l);g[k]=(g[k]||0)+cost(l);});return Object.keys(g).map(function(k){return[k,g[k]];}).sort(function(x,y){return y[1]-x[1];});}
+ function demo(){
+  var I=[{id:'i1',name:'Rice',unit:'kg',cost:120},{id:'i2',name:'Chicken',unit:'kg',cost:550},{id:'i3',name:'Mixed vegetables',unit:'kg',cost:90},{id:'i4',name:'Bread',unit:'item',cost:25},{id:'i5',name:'Milk',unit:'litre',cost:110},{id:'i6',name:'Momo',unit:'portion',cost:150},{id:'i7',name:'Dal',unit:'kg',cost:160},{id:'i8',name:'Salad',unit:'portion',cost:80}];
+  var seed=7,rnd=function(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};
+  var W=[[0,3],[1,1],[2,2],[3,1],[4,2],[5,2],[6,4],[7,1]],R=[[0,5],[1,3],[2,3],[3,2],[4,1],[5,1]];
+  var pick=function(w){var t=sum(w,function(x){return x[1];}),r=rnd()*t;for(var i=0;i<w.length;i++){r-=w[i][1];if(r<=0)return w[i][0];}return w[0][0];};
+  var L=[];
+  for(var d=59;d>=0;d--){var n=1+Math.floor(rnd()*3)+(d<30?0:1);for(var k=0;k<n;k++){var it=I[pick(W)],q=it.unit==='kg'||it.unit==='litre'?Math.round((0.3+rnd()*2.2)*10)/10:1+Math.floor(rnd()*5);L.push({id:'l'+d+'_'+k,date:daysAgo(d),itemId:it.id,itemName:it.name,unit:it.unit,costPer:it.cost,qty:q,reason:REASONS[pick(R)],shift:SHIFTS[Math.floor(rnd()*3)],note:''});}}
+  return{settings:{name:'Demo Kitchen',cur:'NPR',target:20000},items:I,logs:L,demo:true};
+ }
+ function load(){try{var x=JSON.parse(localStorage.getItem(KEY));if(x&&x.settings&&x.logs)return x;}catch(e){}return demo();}
+ var D=load();
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){toast('Could not save — browser storage is full or blocked');}}
+ function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){toastEl.classList.remove('on');},2200);}
+ function open(){modal.classList.add('on');}
+ function close(){modal.classList.remove('on');FS=null;Y=null;}
+ function ask(msg,cb){box.innerHTML='<h2>Are you sure?</h2><p class="sub">'+msg+'</p><div class="acts"><button class="btn btn-o" data-a="close">Cancel</button><button class="btn btn-d" data-a="yes">Yes, continue</button></div>';open();Y=cb;}
+ function head(t,s,b){return '<div class="head"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div><div class="tools" style="margin:0">'+(b||'')+'</div></div>';}
+ function demoBar(){return D.demo?'<div class="demo"><span>👋 You are exploring <b>demo data</b> from a sample kitchen. Clear it when you are ready to track your own.</span><button class="btn btn-s btn-o" data-a="fresh">Start fresh</button></div>':'';}
+ function kpi(l,v,s,c){return '<div class="kpi"><small>'+l+'</small><b'+(c?' class="c-'+c+'"':'')+'>'+v+'</b><small>'+s+'</small></div>';}
+ function bars(rows,grad){if(!rows.length)return '<div class="empty">No waste logged yet.</div>';var mx=rows[0][1]||1;return rows.map(function(r){return '<div class="tp"><div class="tp-l"><span>'+esc(r[0])+'</span><b>'+money(r[1])+'</b></div><div class="tp-b"><i style="width:'+Math.max(3,r[1]/mx*100)+'%'+(grad?';background:'+grad:'')+'"></i></div></div>';}).join('');}
+ function addBtn(){return '<button class="btn btn-p" data-a="new-log">+ Log waste</button>';}
+ function vDash(){
+  var cur=D.logs.filter(function(l){return inLast(l,P);}),prev=D.logs.filter(function(l){return inLast(l,P,P);});
+  var c=sum(cur,cost),pc=sum(prev,cost),ch=pc?Math.round((c-pc)/pc*100):0;
+  var kg=sum(cur.filter(function(l){return l.unit==='kg'||l.unit==='litre';}),function(l){return num(l.qty);});
+  var m=ym(new Date()),mc=sum(D.logs.filter(function(l){return l.date.slice(0,7)===m;}),cost),tg=num(D.settings.target),pct=tg?Math.round(mc/tg*100):0;
+  var days=[];for(var i=P-1;i>=0;i--)days.push(daysAgo(i));
+  var dv=days.map(function(d){return sum(cur.filter(function(l){return l.date===d;}),cost);}),mx=Math.max.apply(null,dv.concat([1])),avg=c/P;
+  var Wd=640,H=220,L=36,ch2=H-50,gw=(Wd-L)/days.length,bw=Math.max(3,gw*.62);
+  var svg='<svg class="chart" viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="Daily waste cost"><defs><linearGradient id="fwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3c5"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>';
+  [0,.5,1].forEach(function(f){var y=H-28-ch2*f;svg+='<line x1="'+L+'" x2="'+Wd+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.08)"/><text x="0" y="'+(y+4)+'" fill="#9aa4c4" font-size="11">'+short(mx*f)+'</text>';});
+  dv.forEach(function(v,i){var h=ch2*v/mx,x=L+i*gw+(gw-bw)/2;svg+='<rect x="'+x+'" y="'+(H-28-h)+'" width="'+bw+'" height="'+h+'" rx="3" fill="url(#fwg)"><title>'+fd(days[i])+': '+money(v)+'</title></rect>';if(P===7||i%5===0||i===days.length-1)svg+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" fill="#9aa4c4" font-size="11" text-anchor="middle">'+fd(days[i])+'</text>';});
+  var ay=H-28-ch2*avg/mx;svg+='<line x1="'+L+'" x2="'+Wd+'" y1="'+ay+'" y2="'+ay+'" stroke="#fbbf24" stroke-dasharray="5 5"/><text x="'+(Wd-4)+'" y="'+(ay-6)+'" fill="#fbbf24" font-size="11" text-anchor="end">avg '+short(avg)+'/day</text></svg>';
+  var byR=group(cur,function(l){return l.reason;}),byI=group(cur,function(l){return l.itemName;}).slice(0,5),byS=group(cur,function(l){return l.shift||'—';});
+  var dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],byD=group(cur,function(l){return dow[new Date(l.date+'T00:00:00').getDay()];});
+  var ins=[];
+  if(byR.length){ins.push(['🔎','Biggest cause: '+byR[0][0]+' ('+Math.round(byR[0][1]/c*100)+'% of cost)',TIPS[byR[0][0]]||'']);}
+  if(byI.length){ins.push(['🥕','Most wasted item: '+byI[0][0],money(byI[0][1])+' wasted in the last '+P+' days. Check how much is ordered and prepared.']);}
+  if(byD.length){ins.push(['📅','Worst day: '+byD[0][0],'Plan prep for '+byD[0][0]+' more carefully — it has the highest waste cost.']);}
+  if(pc){ins.push([ch>0?'📈':'📉',(ch>0?'Waste is up ':'Waste is down ')+Math.abs(ch)+'% vs the previous '+P+' days',ch>0?'Something changed — review the log for new patterns.':'Good progress — keep the same habits going.']);}
+  if(c){ins.push(['💰','Yearly cost at this rate: '+money(avg*365),'Cutting waste by just 20% would save about '+money(avg*365*.2)+' a year.']);}
+  var goalCol=pct>=100?'#f87171':pct>=80?'#fbbf24':'linear-gradient(90deg,#22c55e,#22d3c5)';
+  main.innerHTML=demoBar()+head('Dashboard',esc(D.settings.name)+' · last '+P+' days','<button class="btn btn-s '+(P===7?'btn-p':'btn-o')+'" data-a="period" data-id="7">7 days</button><button class="btn btn-s '+(P===30?'btn-p':'btn-o')+'" data-a="period" data-id="30">30 days</button>'+addBtn())+
+   '<div class="kpis">'+kpi('Waste cost',money(c),cur.length+' entries')+kpi('Change vs previous '+P+' days',(ch>0?'+':'')+ch+'%',money(pc)+' before',ch>0?'bad':'ok')+kpi('Weight wasted',(Math.round(kg*10)/10)+' kg','kg & litre items only')+kpi('This month vs target',pct+'%',money(mc)+' of '+money(tg),pct>=100?'bad':pct>=80?'warn':'ok')+'</div>'+
+   '<div class="grid2"><div class="card"><h3>Daily waste cost</h3>'+svg+'</div><div class="card"><h3>Monthly waste target</h3><div class="goal"><i style="width:'+Math.min(100,pct)+'%;background:'+goalCol+'"></i></div><p class="sub">'+money(mc)+' used of '+money(tg)+' this month. '+(pct>=100?'Target passed — act now.':pct>=80?'Close to the limit.':'On track.')+'</p><h3 style="margin-top:20px">By shift</h3>'+bars(byS,'linear-gradient(90deg,#6d7cff,#22d3c5)')+'</div></div>'+
+   '<div class="grid2"><div class="card"><h3>Insights &amp; tips</h3>'+(ins.length?ins.map(function(x){return '<div class="ins"><i>'+x[0]+'</i><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></div>';}).join(''):'<div class="empty">Log some waste to see insights.</div>')+'</div><div class="card"><h3>Why food is wasted</h3>'+bars(byR,'linear-gradient(90deg,#f87171,#fbbf24)')+'<h3 style="margin-top:20px">Top wasted items</h3>'+bars(byI)+'</div></div>';
+ }
+ function vLog(){
+  var list=D.logs.filter(function(l){return(LP===0||inLast(l,LP))&&(LR==='all'||l.reason===LR);}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  var shown=list.slice(0,300);
+  main.innerHTML=demoBar()+head('Waste log',list.length+' entries · '+money(sum(list,cost))+' wasted',addBtn()+'<button class="btn btn-o" data-a="csv">⬇️ Export CSV</button>')+
+   '<div class="card"><div class="tools">'+[[7,'7 days'],[30,'30 days'],[0,'All time']].map(function(p){return '<button class="btn btn-s '+(LP===p[0]?'btn-p':'btn-o')+'" data-a="lperiod" data-id="'+p[0]+'">'+p[1]+'</button>';}).join('')+'<select data-a2="reason" style="width:auto;margin:0;padding:6px 10px"><option value="all">All reasons</option>'+REASONS.map(function(r){return '<option'+(LR===r?' selected':'')+'>'+r+'</option>';}).join('')+'</select></div>'+
+   (shown.length?'<div class="tw"><table><thead><tr><th>Date</th><th>Item</th><th class="r">Quantity</th><th>Reason</th><th>Shift</th><th class="r">Cost</th><th></th></tr></thead><tbody>'+shown.map(function(l){return '<tr><td class="nowrap">'+fd(l.date)+'</td><td><b>'+esc(l.itemName)+'</b>'+(l.note?'<div class="mut">'+esc(l.note)+'</div>':'')+'</td><td class="r nowrap">'+num(l.qty)+' '+esc(l.unit)+'</td><td><span class="badge">'+esc(l.reason)+'</span></td><td>'+esc(l.shift)+'</td><td class="r nowrap">'+money(cost(l))+'</td><td class="r"><button class="btn btn-s btn-d" data-a="del-log" data-id="'+l.id+'">Delete</button></td></tr>';}).join('')+'</tbody></table></div>'+(list.length>shown.length?'<p class="mut" style="margin-top:10px">Showing the latest 300. Export CSV to see everything.</p>':''):'<div class="empty">No entries for this filter.</div>')+'</div>';
+ }
+ function vItems(){
+  var rows=D.items.map(function(it){var w=D.logs.filter(function(l){return l.itemId===it.id;});return '<tr><td><b>'+esc(it.name)+'</b></td><td>'+esc(it.unit)+'</td><td class="r nowrap">'+money(num(it.cost))+' / '+esc(it.unit)+'</td><td class="r nowrap">'+money(sum(w,cost))+'</td><td class="r nowrap"><button class="btn btn-s btn-o" data-a="edit-item" data-id="'+it.id+'">Edit</button> <button class="btn btn-s btn-d" data-a="del-item" data-id="'+it.id+'">Delete</button></td></tr>';}).join('');
+  main.innerHTML=demoBar()+head('Items',D.items.length+' ingredients &amp; dishes · set the cost so waste is valued correctly','<button class="btn btn-p" data-a="new-item">+ Add item</button>')+
+   '<div class="card">'+(rows?'<div class="tw"><table><thead><tr><th>Name</th><th>Unit</th><th class="r">Cost</th><th class="r">Total wasted</th><th class="r">Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">No items yet. Add the ingredients and dishes you track.</div>')+'</div>';
+ }
+ function vSet(){
+  var s=D.settings;
+  main.innerHTML=demoBar()+head('Settings','Kitchen details, target and your data')+
+   '<div class="grid2"><div class="card"><h3>Kitchen</h3><div class="fg"><label class="full">Kitchen or restaurant name<input data-s="name" value="'+esc(s.name)+'"></label><label>Currency<select data-s="cur">'+[['NPR','NPR — Nepali Rupee'],['INR','INR — Indian Rupee'],['USD','USD — US Dollar'],['GBP','GBP — British Pound'],['EUR','EUR — Euro'],['AUD','AUD — Australian Dollar']].map(function(c){return '<option value="'+c[0]+'"'+(s.cur===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></label><label>Monthly waste target<input type="number" min="0" step="any" data-s="target" value="'+esc(s.target)+'"></label></div><div class="acts"><button class="btn btn-p" data-a="save-set">Save settings</button></div></div>'+
+   '<div class="card"><h3>Data</h3><p class="sub" style="margin-bottom:14px">Data is stored only in this browser. Export CSV to analyse it in Excel or Google Sheets, and download a backup regularly.</p><div class="tools" style="flex-direction:column;align-items:stretch"><button class="btn btn-o" data-a="csv">📄 Export waste log (CSV)</button><button class="btn btn-o" data-a="export">⬇️ Download backup</button><button class="btn btn-o" data-a="import">⬆️ Restore from backup</button><button class="btn btn-o" data-a="demo">🎲 Load demo data</button><button class="btn btn-d" data-a="fresh">🗑️ Delete all data &amp; start fresh</button></div></div></div>';
+ }
+ function render(){root.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===V);});({dash:vDash,log:vLog,items:vItems,set:vSet}[V]||vDash)();}
+ function logForm(){
+  if(!D.items.length){toast('Add an item first');V='items';render();return;}
+  box.innerHTML='<h2>Log waste</h2><div class="fg"><label>Date<input type="date" data-l="date" value="'+iso(new Date())+'"></label><label>Shift<select data-l="shift">'+SHIFTS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label><label class="full">Item<select data-l="item">'+D.items.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+' ('+esc(i.unit)+')</option>';}).join('')+'</select></label><label>Quantity<input type="number" min="0" step="any" data-l="qty" value="1"></label><label>Reason<select data-l="reason">'+REASONS.map(function(r){return '<option>'+r+'</option>';}).join('')+'</select></label><label class="full">Note (optional)<input data-l="note" placeholder="e.g. too much rice cooked for lunch"></label></div><div class="live" id="fw-live"></div><div class="acts"><button class="btn btn-o" data-a="close">Cancel</button><button class="btn btn-p" data-a="save-log">Save</button></div>';
+  liveCost();open();box.querySelector('[data-l="qty"]').focus();
+ }
+ function lv(k){var el=box.querySelector('[data-l="'+k+'"]');return el?el.value:'';}
+ function liveCost(){var it=byId(D.items,lv('item')),el=box.querySelector('#fw-live');if(el&&it)el.innerHTML='<span>Cost of this waste</span><b>'+money(num(lv('qty'))*num(it.cost))+'</b>';}
+ function itemForm(id){
+  var it=id?byId(D.items,id):{unit:'kg'};FS={id:id};
+  box.innerHTML='<h2>'+(id?'Edit':'Add')+' item</h2><div class="fg"><label class="full">Name *<input data-g="name" value="'+esc(it.name)+'"></label><label>Unit<select data-g="unit">'+UNITS.map(function(u){return '<option'+(u===it.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select></label><label>Cost per unit *<input type="number" min="0" step="any" data-g="cost" value="'+esc(it.cost)+'"></label></div><div class="acts"><button class="btn btn-o" data-a="close">Cancel</button><button class="btn btn-p" data-a="save-item">Save</button></div>';
+  open();box.querySelector('[data-g="name"]').focus();
+ }
+ function csv(){
+  var rows=[['Date','Item','Quantity','Unit','Cost per unit','Waste cost','Reason','Shift','Note']].concat(D.logs.slice().sort(function(a,b){return a.date>b.date?1:-1;}).map(function(l){return[l.date,l.itemName,num(l.qty),l.unit,num(l.costPer),Math.round(cost(l)*100)/100,l.reason,l.shift,l.note||''];}));
+  var text=rows.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\n');
+  dl(new Blob(['﻿'+text],{type:'text/csv'}),'food-waste-log-'+iso(new Date())+'.csv');toast('CSV downloaded');
+ }
+ function dl(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+ root.querySelector('#fw-file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var x=JSON.parse(r.result);if(!x||!x.settings||!Array.isArray(x.items)||!Array.isArray(x.logs))throw 0;D=x;save();V='dash';render();toast('Backup restored');}catch(e){toast('That file is not a valid backup');}};r.readAsText(f);this.value='';});
+ root.addEventListener('click',function(e){
+  if(e.target===modal){close();return;}
+  var b=e.target.closest('[data-a],[data-v]');if(!b||!root.contains(b)||b.tagName==='SELECT')return;
+  if(b.dataset.v){V=b.dataset.v;render();window.scrollTo(0,0);return;}
+  var a=b.dataset.a,id=b.dataset.id;
+  switch(a){
+   case 'close':close();break;
+   case 'yes':var cb=Y;close();if(cb)cb();save();render();break;
+   case 'period':P=+id;render();break;
+   case 'lperiod':LP=+id;render();break;
+   case 'new-log':logForm();break;
+   case 'save-log':var it=byId(D.items,lv('item')),q=num(lv('qty'));if(!it||q<=0){toast('Enter a quantity above 0');return;}D.logs.push({id:uid(),date:lv('date')||iso(new Date()),itemId:it.id,itemName:it.name,unit:it.unit,costPer:num(it.cost),qty:q,reason:lv('reason'),shift:lv('shift'),note:lv('note').trim()});save();close();render();toast('Waste logged: '+money(q*num(it.cost)));break;
+   case 'del-log':ask('This deletes the entry permanently.',function(){D.logs=D.logs.filter(function(l){return l.id!==id;});toast('Entry deleted');});break;
+   case 'new-item':itemForm();break;
+   case 'edit-item':itemForm(id);break;
+   case 'save-item':var nm=box.querySelector('[data-g="name"]').value.trim(),u=box.querySelector('[data-g="unit"]').value,co=box.querySelector('[data-g="cost"]').value;if(!nm||co===''){toast('Name and cost are required');return;}if(FS.id){var x=byId(D.items,FS.id);x.name=nm;x.unit=u;x.cost=num(co);}else D.items.push({id:uid(),name:nm,unit:u,cost:num(co)});save();close();render();toast('Item saved');break;
+   case 'del-item':ask('This removes the item. Past log entries are kept.',function(){D.items=D.items.filter(function(i){return i.id!==id;});toast('Item deleted');});break;
+   case 'save-set':root.querySelectorAll('[data-s]').forEach(function(el){D.settings[el.dataset.s]=el.dataset.s==='target'?num(el.value):el.value;});save();render();toast('Settings saved');break;
+   case 'csv':csv();break;
+   case 'export':dl(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}),'food-waste-backup-'+iso(new Date())+'.json');toast('Backup downloaded');break;
+   case 'import':root.querySelector('#fw-file').click();break;
+   case 'demo':ask('This replaces everything with demo data. Download a backup first if you have real records.',function(){D=demo();V='dash';toast('Demo data loaded');});break;
+   case 'fresh':ask('This deletes all items and waste entries in this browser.',function(){D={settings:{name:'My Kitchen',cur:D.settings.cur||'NPR',target:num(D.settings.target)||20000},items:[],logs:[],demo:false};V='items';toast('All clear — add your items first');});break;
+  }
+ });
+ root.addEventListener('change',function(e){if(e.target.dataset.a2==='reason'){LR=e.target.value;render();}});
+ box.addEventListener('input',liveCost);box.addEventListener('change',liveCost);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('on'))close();});
+ render();
+})();
+</script>
+
+</body>
+</html>
